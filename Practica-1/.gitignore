@@ -28,6 +28,9 @@ Thumbs.db
 /bin/
 
 #txt y otros para pruebas
-/archivo.txt
+/c.txt
 /archivo.txt.h*
 /reconstruido.txt
+*.txt.*
+/test.txt
+
