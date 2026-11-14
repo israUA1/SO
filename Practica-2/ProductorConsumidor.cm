@@ -1,0 +1,83 @@
+const int N = 5;
+// Demonstration size: more operations than buffer slots.
+const int OPERACIONES = 12;
+const int RECTANGULO = 3;
+const int ROJO = 1;
+const int VERDE = 5;
+
+int buffer[N];
+int entrada;
+int salida;
+binarysem mutex;
+semaphore ocupados;
+semaphore libres;
+
+void dibujar_buffer()
+{
+    int casilla;
+
+    for (casilla = 0; casilla < N; casilla++)
+        create(casilla, RECTANGULO, VERDE, 40 + casilla * 90, 80, 70, 70);
+}
+
+void insertar(int dato)
+{
+    buffer[entrada] = dato;
+    changecolor(entrada, ROJO);
+    entrada = (entrada + 1) % N;
+}
+
+int extraer()
+{
+    int dato;
+
+    dato = buffer[salida];
+    changecolor(salida, VERDE);
+    salida = (salida + 1) % N;
+    return dato;
+}
+
+void productor()
+{
+    int dato;
+
+    for (dato = 1; dato <= OPERACIONES; dato++) {
+        // Wait for a free slot before locking the buffer.
+        p(libres);
+        p(mutex);
+        insertar(dato);
+        v(mutex);
+        v(ocupados);
+    }
+}
+
+void consumidor()
+{
+    int operacion;
+    int dato;
+
+    for (operacion = 0; operacion < OPERACIONES; operacion++) {
+        // Wait for an item before locking the buffer.
+        p(ocupados);
+        p(mutex);
+        dato = extraer();
+        v(mutex);
+        v(libres);
+        cout << "Consumido: " << dato << endl;
+    }
+}
+
+void main()
+{
+    entrada = 0;
+    salida = 0;
+    initialsem(mutex, 1);
+    initialsem(ocupados, 0);
+    initialsem(libres, N);
+    dibujar_buffer();
+
+    cobegin {
+        productor();
+        consumidor();
+    }
+}
