@@ -94,13 +94,11 @@ void atender_conexion(int escucha, int conexion)
 {
     int estado = EXIT_FAILURE;
 
-    /* The child does not accept connections; only the parent keeps listening. */
     if (close(escucha) == -1)
         perror("close escucha del hijo");
     else
         estado = enviar_fichero(conexion);
 
-    /* Closing the connection marks the end of the file for the client. */
     if (close(conexion) == -1) {
         perror("close conexion del hijo");
         estado = EXIT_FAILURE;
@@ -125,7 +123,6 @@ int aceptar_conexiones(int escucha)
         if (hijo == -1)
             perror("fork");
 
-        /* The parent releases its copy without waiting for the transfer. */
         if (close(conexion) == -1)
             perror("close conexion del padre");
     }
@@ -142,12 +139,12 @@ int main(void)
         perror("sigemptyset");
         return EXIT_FAILURE;
     }
-    /* Linux reaps terminated children when SIGCHLD is explicitly ignored. */
+
     if (sigaction(SIGCHLD, &accion, NULL) == -1) {
         perror("sigaction SIGCHLD");
         return EXIT_FAILURE;
     }
-    /* A disconnected client must cause a write error, not terminate the child. */
+
     if (sigaction(SIGPIPE, &accion, NULL) == -1) {
         perror("sigaction SIGPIPE");
         return EXIT_FAILURE;
