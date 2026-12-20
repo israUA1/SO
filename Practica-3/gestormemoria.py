@@ -1,5 +1,8 @@
 import sys
 from dataclasses import dataclass
+from pathlib import Path
+
+from memoria import simular
 
 MEMORIA_TOTAL = 2000
 
@@ -64,17 +67,27 @@ def elegir_algoritmo():
             return "peor"
 
 
+def ejecutar(ruta_entrada):
+    salida = Path("particiones.txt")
+    if Path(ruta_entrada).resolve() == salida.resolve():
+        raise ValueError("El archivo de entrada y el de salida coinciden.")
+
+    procesos = leer_procesos(ruta_entrada)
+    algoritmo = elegir_algoritmo()
+    with salida.open("w", encoding="utf-8") as archivo:
+        simular(procesos, algoritmo, MEMORIA_TOTAL, archivo)
+    print("Resultado guardado en particiones.txt")
+
+
 def main():
     if len(sys.argv) != 2:
         print("Uso: python3 gestormemoria.py archivo.txt")
         return 1
     try:
-        procesos = leer_procesos(sys.argv[1])
-        algoritmo = elegir_algoritmo()
+        ejecutar(sys.argv[1])
     except (OSError, ValueError, EOFError) as error:
         print(f"Error: {error}")
         return 1
-    print(f"{len(procesos)} procesos leídos. Algoritmo: {algoritmo} hueco.")
     return 0
 
 
